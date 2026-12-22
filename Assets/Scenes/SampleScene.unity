@@ -20149,6 +20149,13 @@ MonoBehaviour:
   currentState: 0
   player: {fileID: 1786157230}
   chaseSpeed: 5.5
+  chaseMemoryDuration: 5
+  searchDuration: 5
+  searchRotationSpeed: 90
+  attackRange: 1.3
+  attackDamage: 50
+  attackCooldown: 2
+  attackDelay: 0.4
 --- !u!114 &536854365
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20161,7 +20168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a6bc86da0720bc49aecdd90798f7880, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCVision
-  eyePoint: {fileID: 536854362}
+  eyePoint: {fileID: 824897733}
   player: {fileID: 636931104}
   viewDistance: 12
   viewAngle: 100
@@ -59551,6 +59558,7 @@ GameObject:
   - component: {fileID: 1786157231}
   - component: {fileID: 1786157232}
   - component: {fileID: 1786157233}
+  - component: {fileID: 1786157234}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -59630,6 +59638,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLook
   cameraTarget: {fileID: 636931104}
   sensitivity: 0.1
+--- !u!114 &1786157234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786157229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a273ce984149654788dcf65d48ada1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 100
 --- !u!1 &1796009827
 GameObject:
   m_ObjectHideFlags: 0

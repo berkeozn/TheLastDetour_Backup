@@ -14,28 +14,53 @@ public class HunterAI : MonoBehaviour
     }
 
     [Header("Current State")]
-    [SerializeField]
-    private HunterState currentState = HunterState.Patrol;
+    [SerializeField] private HunterState currentState = HunterState.Patrol;
+
     private HunterPatrol patrol;
     private NPCVision vision;
     private NavMeshAgent agent;
+    private PlayerHealth playerHealth;
 
     [Header("Chase Settings")]
     [SerializeField] private Transform player;
-    [SerializeField] private float chaseSpeed = 5.5f;
+    [SerializeField] private float chaseSpeed = 6.5f;
 
     private Vector3 lastKnownPosition;
+
+    [Header("Chase Memory")]
+    [SerializeField] private float chaseMemoryDuration = 5f;
+
+    private float chaseMemoryTimer;
+
     [Header("Search Settings")]
     [SerializeField] private float searchDuration = 5f;
     [SerializeField] private float searchRotationSpeed = 90f;
 
     private float searchTimer;
     private bool reachedLastPosition;
+
+    [Header("Attack Settings")]
+    [SerializeField] private float attackRange = 1.3f;
+    [SerializeField] private int attackDamage = 50;
+    [SerializeField] private float attackCooldown = 2f;
+    [SerializeField] private float attackDelay = 0.4f;
+
+    private float nextAttackTime;
+    private float attackTimer;
+    private bool isAttacking;
+
     private void Awake()
     {
         patrol = GetComponent<HunterPatrol>();
         vision = GetComponent<NPCVision>();
         agent = GetComponent<NavMeshAgent>();
+
+        if (player == null || 
+            !player.TryGetComponent(out playerHealth))
+        {
+            Debug.LogError("Player veya PlayerHealth bulunamadı!");
+            enabled = false;
+        }
     }
 
     private void Start()
@@ -46,34 +71,63 @@ public class HunterAI : MonoBehaviour
         }
     }
 
-    private void Update()
+    private void LateUpdate()
     {
         if (!agent.isOnNavMesh)
             return;
 
+        if (playerHealth.IsDead)
+        {
+            agent.isStopped = true;
+            return;
+        }
+
+        float distanceToPlayer = Vector3.Distance(
+            transform.position,
+            player.position
+        );
+
         if (vision.CanSeePlayer)
         {
             lastKnownPosition = player.position;
-            currentState = HunterState.Chase;
-
             chaseMemoryTimer = chaseMemoryDuration;
+
             searchTimer = 0f;
             reachedLastPosition = false;
+
+            if (distanceToPlayer <= attackRange)
+            {
+                currentState = HunterState.Attack;
+            }
+            else
+            {
+                CancelAttack();
+                currentState = HunterState.Chase;
+            }
         }
-        else if (currentState == HunterState.Chase)
+        else if (currentState == HunterState.Chase ||
+                 currentState == HunterState.Attack)
         {
+            CancelAttack();
+
             chaseMemoryTimer -= Time.deltaTime;
 
             if (chaseMemoryTimer > 0f)
             {
+                currentState = HunterState.Chase;
                 lastKnownPosition = player.position;
             }
             else
             {
                 currentState = HunterState.Search;
 
+                agent.isStopped = false;
+                agent.updateRotation = true;
+
                 if (!agent.SetDestination(lastKnownPosition))
+                {
                     reachedLastPosition = true;
+                }
             }
         }
 
@@ -87,19 +141,84 @@ public class HunterAI : MonoBehaviour
                 ChasePlayer();
                 break;
 
+            case HunterState.Attack:
+                AttackPlayer();
+                break;
+
             case HunterState.Search:
                 SearchPlayer();
                 break;
         }
     }
+
     private void ChasePlayer()
     {
         agent.isStopped = false;
         agent.updateRotation = true;
         agent.autoBraking = false;
         agent.speed = chaseSpeed;
+
         agent.SetDestination(lastKnownPosition);
     }
+
+    private void AttackPlayer()
+    {
+        agent.isStopped = true;
+        agent.updateRotation = false;
+
+        Vector3 direction = player.position - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRotation =
+                Quaternion.LookRotation(direction);
+
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                targetRotation,
+                360f * Time.deltaTime
+            );
+        }
+
+        if (!isAttacking && Time.time >= nextAttackTime)
+        {
+            isAttacking = true;
+            attackTimer = attackDelay;
+            nextAttackTime = Time.time + attackCooldown;
+
+            Debug.Log("Hunter saldırıya hazırlanıyor!");
+        }
+
+        if (isAttacking)
+        {
+            attackTimer -= Time.deltaTime;
+
+            if (attackTimer <= 0f)
+            {
+                float distance = Vector3.Distance(
+                    transform.position,
+                    player.position
+                );
+
+                if (distance <= attackRange &&
+                    vision.CanSeePlayer)
+                {
+                    playerHealth.TakeDamage(attackDamage);
+                    Debug.Log("Hunter oyuncuya vurdu!");
+                }
+
+                isAttacking = false;
+            }
+        }
+    }
+
+    private void CancelAttack()
+    {
+        isAttacking = false;
+        attackTimer = 0f;
+    }
+
     private void SearchPlayer()
     {
         if (!reachedLastPosition)
@@ -135,14 +254,11 @@ public class HunterAI : MonoBehaviour
 
             agent.isStopped = false;
             agent.updateRotation = true;
+            agent.autoBraking = true;
 
             currentState = HunterState.Patrol;
-            agent.autoBraking = true;
+
             patrol.StartPatrol();
         }
     }
-    [Header("Chase Memory")]
-    [SerializeField] private float chaseMemoryDuration = 5f;
-
-    private float chaseMemoryTimer;
 }
