@@ -20156,6 +20156,7 @@ MonoBehaviour:
   attackDamage: 50
   attackCooldown: 2
   attackDelay: 0.4
+  investigateSpeed: 4
 --- !u!114 &536854365
 MonoBehaviour:
   m_ObjectHideFlags: 0

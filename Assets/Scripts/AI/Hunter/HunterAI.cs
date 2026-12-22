@@ -48,7 +48,8 @@ public class HunterAI : MonoBehaviour
     private float nextAttackTime;
     private float attackTimer;
     private bool isAttacking;
-
+    [Header("Investigation Settings")]
+    [SerializeField] private float investigateSpeed = 4f;
     private void Awake()
     {
         patrol = GetComponent<HunterPatrol>();
@@ -62,6 +63,51 @@ public class HunterAI : MonoBehaviour
             enabled = false;
         }
     }
+    private void OnEnable()
+{
+    NoiseSystem.OnNoiseMade += HearNoise;
+}
+
+private void OnDisable()
+{
+    NoiseSystem.OnNoiseMade -= HearNoise;
+}
+
+private void HearNoise(Vector3 position, float radius)
+{
+    if (!agent.isOnNavMesh || playerHealth.IsDead)
+        return;
+
+    if (currentState == HunterState.Chase ||
+        currentState == HunterState.Attack)
+        return;
+
+    float distance = Vector3.Distance(
+        transform.position, position
+    );
+
+    if (distance > radius)
+        return;
+
+    if (!NavMesh.SamplePosition(
+        position, out NavMeshHit hit, 2f, agent.areaMask))
+        return;
+
+    agent.isStopped = false;
+    agent.updateRotation = true;
+    agent.autoBraking = true;
+
+    if (!agent.SetDestination(hit.position))
+        return;
+
+    currentState = HunterState.Investigate;
+    agent.speed = investigateSpeed;
+
+    searchTimer = 0f;
+    reachedLastPosition = false;
+
+    Debug.Log("Hunter bir ses duydu!");
+}
 
     private void Start()
     {
@@ -132,23 +178,27 @@ public class HunterAI : MonoBehaviour
         }
 
         switch (currentState)
-        {
-            case HunterState.Patrol:
-                patrol.UpdatePatrol();
-                break;
+{
+    case HunterState.Patrol:
+        patrol.UpdatePatrol();
+        break;
 
-            case HunterState.Chase:
-                ChasePlayer();
-                break;
+    case HunterState.Chase:
+        ChasePlayer();
+        break;
 
-            case HunterState.Attack:
-                AttackPlayer();
-                break;
+    case HunterState.Attack:
+        AttackPlayer();
+        break;
 
-            case HunterState.Search:
-                SearchPlayer();
-                break;
-        }
+    case HunterState.Search:
+        SearchPlayer();
+        break;
+
+    case HunterState.Investigate:
+        InvestigateNoise();
+        break;
+}
     }
 
     private void ChasePlayer()
@@ -218,6 +268,22 @@ public class HunterAI : MonoBehaviour
         isAttacking = false;
         attackTimer = 0f;
     }
+    private void InvestigateNoise()
+{
+    if (agent.pathPending)
+        return;
+
+    if (!agent.hasPath ||
+        agent.pathStatus == NavMeshPathStatus.PathInvalid ||
+        agent.remainingDistance <= agent.stoppingDistance + 0.1f)
+    {
+        currentState = HunterState.Search;
+        reachedLastPosition = true;
+        searchTimer = 0f;
+
+        Debug.Log("Hunter sesin geldiği bölgeyi araştırıyor.");
+    }
+}
 
     private void SearchPlayer()
     {
