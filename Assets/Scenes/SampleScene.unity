@@ -59560,6 +59560,8 @@ GameObject:
   - component: {fileID: 1786157232}
   - component: {fileID: 1786157233}
   - component: {fileID: 1786157234}
+  - component: {fileID: 1786157235}
+  - component: {fileID: 1786157236}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -59652,6 +59654,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 100
+--- !u!114 &1786157235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786157229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99bd222075da56946ad01e92e22c31c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
+  walkNoiseRadius: 1.5
+  runNoiseRadius: 5
+  walkInterval: 0.5
+  runInterval: 0.3
+  runThreshold: 4.5
+--- !u!114 &1786157236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786157229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb4e1750b95cd70468000975d9e6f836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCrouch
+  cameraTarget: {fileID: 636931104}
+  crouchHeight: 1
+  crouchCameraHeight: 0.85
+  transitionSpeed: 5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!1 &1796009827
 GameObject:
   m_ObjectHideFlags: 0

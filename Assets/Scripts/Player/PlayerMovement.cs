@@ -2,11 +2,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(PlayerCrouch))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 4f;
     [SerializeField] private float runSpeed = 7f;
+    [SerializeField] private float crouchSpeed = 2f;
     [SerializeField] private float acceleration = 15f;
 
     [Header("Jump Settings")]
@@ -14,12 +16,15 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float gravity = -20f;
 
     private CharacterController controller;
+    private PlayerCrouch crouch;
+
     private Vector3 moveVelocity;
     private float verticalVelocity;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        crouch = GetComponent<PlayerCrouch>();
     }
 
     private void Update()
@@ -31,7 +36,8 @@ public class PlayerMovement : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
 
-        if (keyboard == null) return;
+        if (keyboard == null)
+            return;
 
         Vector2 input = Vector2.zero;
 
@@ -42,9 +48,23 @@ public class PlayerMovement : MonoBehaviour
 
         input = input.normalized;
 
-        float speed = keyboard.leftShiftKey.isPressed
-            ? runSpeed
-            : walkSpeed;
+        bool isCrouching = crouch.IsCrouching ||
+                           keyboard.leftCtrlKey.isPressed;
+
+        float speed;
+
+        if (isCrouching)
+        {
+            speed = crouchSpeed;
+        }
+        else if (keyboard.leftShiftKey.isPressed)
+        {
+            speed = runSpeed;
+        }
+        else
+        {
+            speed = walkSpeed;
+        }
 
         Vector3 direction =
             transform.right * input.x +
@@ -62,6 +82,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (controller.isGrounded &&
+            !isCrouching &&
             keyboard.spaceKey.wasPressedThisFrame)
         {
             verticalVelocity =
