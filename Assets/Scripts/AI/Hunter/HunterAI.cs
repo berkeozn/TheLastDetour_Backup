@@ -264,10 +264,23 @@ private void HearNoise(Vector3 position, float radius)
     }
 
     private void CancelAttack()
+{
+    if (isAttacking)
     {
-        isAttacking = false;
-        attackTimer = 0f;
+        float distance = Vector3.Distance(
+            transform.position,
+            player.position
+        );
+
+        Debug.Log(
+            $"Saldırı iptal edildi! Mesafe: {distance:F2} " +
+            $"Görüş: {vision.CanSeePlayer}"
+        );
     }
+
+    isAttacking = false;
+    attackTimer = 0f;
+}
     private void InvestigateNoise()
 {
     if (agent.pathPending)
