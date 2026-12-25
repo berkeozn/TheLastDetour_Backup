@@ -29,32 +29,52 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        if (Physics.Raycast(
+        RaycastHit[] hits = Physics.RaycastAll(
             cameraTransform.position,
             cameraTransform.forward,
-            out RaycastHit hit,
             interactionDistance,
             interactionMask,
-            QueryTriggerInteraction.Ignore))
+            QueryTriggerInteraction.Ignore
+        );
+
+        Collider closestCollider = null;
+        float closestDistance = Mathf.Infinity;
+
+        foreach (RaycastHit hit in hits)
         {
-            Debug.Log("Algılanan nesne: " + hit.collider.name);
-
-            IInteractable interactable =
-                hit.collider.GetComponentInParent<IInteractable>();
-
-            if (interactable != null)
+            // Oyuncunun kendisini ve alt objelerini atla.
+            if (hit.collider.transform == transform ||
+                hit.collider.transform.IsChildOf(transform))
             {
-                Debug.Log("Etkileşim başlatıldı!");
-                interactable.Interact();
+                continue;
             }
-            else
+
+            if (hit.distance < closestDistance)
             {
-                Debug.Log("Nesne etkileşime uygun değil!");
+                closestDistance = hit.distance;
+                closestCollider = hit.collider;
             }
+        }
+
+        if (closestCollider == null)
+        {
+            Debug.Log("Hiçbir nesne algılanmadı!");
+            return;
+        }
+
+        Debug.Log("Algılanan nesne: " + closestCollider.name);
+
+        IInteractable interactable =
+            closestCollider.GetComponentInParent<IInteractable>();
+
+        if (interactable != null)
+        {
+            Debug.Log("Etkileşim başlatıldı!");
+            interactable.Interact();
         }
         else
         {
-            Debug.Log("Hiçbir nesne algılanmadı!");
+            Debug.Log("Nesne etkileşime uygun değil!");
         }
     }
 }

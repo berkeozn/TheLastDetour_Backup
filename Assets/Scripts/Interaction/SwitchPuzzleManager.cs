@@ -95,4 +95,12 @@ public class SwitchPuzzleManager : MonoBehaviour
 
         Debug.Log("Bulmaca tamamlandı!");
     }
+    [ContextMenu("TEST - Bulmacayı Tamamla")]
+    private void TestCompletePuzzle()
+{
+    if (!Application.isPlaying || puzzleCompleted)
+        return;
+
+    CompletePuzzle();
+}
 }
