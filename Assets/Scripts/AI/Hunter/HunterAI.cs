@@ -15,6 +15,12 @@ public class HunterAI : MonoBehaviour
 
     [Header("Current State")]
     [SerializeField] private HunterState currentState = HunterState.Patrol;
+    public bool IsChasingPlayer =>
+    isActiveAndEnabled &&
+    playerHealth != null &&
+    !playerHealth.IsDead &&
+    (currentState == HunterState.Chase ||
+     currentState == HunterState.Attack);
 
     private HunterPatrol patrol;
     private NPCVision vision;
@@ -260,7 +266,17 @@ private void HearNoise(Vector3 position, float radius)
                 if (distance <= attackRange &&
                     vision.HasClearLineToPlayer())
                 {
-                    playerHealth.TakeDamage(attackDamage);
+                    int previousHealth = playerHealth.CurrentHealth;
+
+                playerHealth.TakeDamage(attackDamage);
+
+                if (playerHealth.CurrentHealth < previousHealth)
+                    {
+                if (TryGetComponent<HunterCueAudio>(out var cueAudio))
+    {
+        cueAudio.PlayHit();
+    }
+}
                     Debug.Log("Hunter oyuncuya vurdu!");
                 }
 
