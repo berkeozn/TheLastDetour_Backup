@@ -66,7 +66,34 @@ public class DeathManager : MonoBehaviour
         if (playerHealth != null)
             playerHealth.OnPlayerDied -= HandleDeath;
     }
+    public void RestartFromCheckpoint()
+{
+    if (isRespawning || playerHealth.IsDead)
+        return;
 
+    if (mazeAlarm != null)
+        mazeAlarm.ResetAlarm();
+
+    if (mazeLights != null)
+        mazeLights.ResetBlackout();
+
+    if (parkingEscape != null)
+        parkingEscape.ResetEscape();
+
+    hunter.ResetHunter(
+        hunterStartPosition,
+        hunterStartRotation
+    );
+
+    checkpointManager.RespawnPlayer();
+
+    if (movement != null)
+        movement.ResetMovement();
+
+    playerHealth.Revive();
+
+    Debug.Log("Son checkpoint'e dönüldü.");
+}
     private void HandleDeath()
     {
         if (isRespawning)

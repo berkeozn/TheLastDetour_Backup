@@ -27,6 +27,7 @@ public class PlayerLook : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        sensitivity = PlayerPrefs.GetFloat("Sensitivity", sensitivity);
     }
 
     private void Start()

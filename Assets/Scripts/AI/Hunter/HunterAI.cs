@@ -133,7 +133,13 @@ private void HearNoise(Vector3 position, float radius)
             player.position
         );
 
-        if (vision.CanSeePlayer)
+        bool closeToPlayer =
+        distanceToPlayer <= attackRange &&
+        (currentState == HunterState.Chase ||
+         currentState == HunterState.Attack) &&
+        vision.HasClearLineToPlayer();
+
+            if (vision.CanSeePlayer || closeToPlayer)
         {
             lastKnownPosition = player.position;
             chaseMemoryTimer = chaseMemoryDuration;
@@ -202,14 +208,14 @@ private void HearNoise(Vector3 position, float radius)
     }
 
     private void ChasePlayer()
-    {
-        agent.isStopped = false;
-        agent.updateRotation = true;
-        agent.autoBraking = false;
-        agent.speed = chaseSpeed * dangerMultiplier;
+{
+    agent.isStopped = false;
+    agent.updateRotation = true;
+    agent.autoBraking = true;
+    agent.speed = chaseSpeed * dangerMultiplier;
 
-        agent.SetDestination(lastKnownPosition);
-    }
+    agent.SetDestination(lastKnownPosition);
+}
 
     private void AttackPlayer()
     {
@@ -252,7 +258,7 @@ private void HearNoise(Vector3 position, float radius)
                 );
 
                 if (distance <= attackRange &&
-                    vision.CanSeePlayer)
+                    vision.HasClearLineToPlayer())
                 {
                     playerHealth.TakeDamage(attackDamage);
                     Debug.Log("Hunter oyuncuya vurdu!");

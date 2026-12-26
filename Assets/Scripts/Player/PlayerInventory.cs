@@ -79,4 +79,13 @@ public class PlayerInventory : MonoBehaviour
 
     Debug.Log("Araba anahtarı envanterden çıkarıldı.");
 }
+public void LoadInventory(
+    bool teddyBear,
+    bool weddingRing,
+    bool carKey)
+{
+    hasTeddyBear = teddyBear;
+    hasWeddingRing = weddingRing;
+    hasCarKey = carKey;
+}
 }

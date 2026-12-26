@@ -103,4 +103,10 @@ public class SwitchPuzzleManager : MonoBehaviour
 
     CompletePuzzle();
 }
+public void LoadPuzzle(bool completed)
+{
+    puzzleCompleted = completed;
+
+    currentStep = completed ? correctOrder.Length : 0;
+}
 }

@@ -67,4 +67,9 @@ public class PlayerHealth : MonoBehaviour
         if (Application.isPlaying)
             TakeDamage(maxHealth);
     }
+    public void LoadHealth(int savedHealth)
+{
+    CurrentHealth = Mathf.Clamp(savedHealth, 1, maxHealth);
+    IsDead = false;
+}
 }

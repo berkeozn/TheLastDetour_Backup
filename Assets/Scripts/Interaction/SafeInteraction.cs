@@ -20,6 +20,7 @@ public class SafeInteraction : MonoBehaviour, IInteractable
     [Header("Current State")]
     [SerializeField] private bool isInspecting;
     [SerializeField] private bool isUnlocked;
+    public bool IsUnlocked => isUnlocked;
 
     private string enteredPassword = "";
     private float errorEndTime;
@@ -278,4 +279,16 @@ public class SafeInteraction : MonoBehaviour, IInteractable
 
         GUI.color = previousColor;
     }
+    public void LoadSafe(bool unlocked, bool ringCollected)
+{
+    isUnlocked = unlocked;
+    isInspecting = false;
+    enteredPassword = "";
+
+    if (safeBody != null)
+        safeBody.SetActive(!unlocked);
+
+    if (weddingRing != null)
+        weddingRing.SetActive(unlocked && !ringCollected);
+}
 }

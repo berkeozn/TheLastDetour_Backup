@@ -5,6 +5,7 @@ public class CheckpointManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform player;
     [SerializeField] private Transform startingCheckpoint;
+    [SerializeField] private GameSaveController saveController;
 
     [Header("Current Checkpoint")]
     [SerializeField] private Transform currentCheckpoint;
@@ -15,7 +16,7 @@ public class CheckpointManager : MonoBehaviour
     {
         if (player == null || startingCheckpoint == null)
         {
-            Debug.LogError("Checkpoint referansları eksik!", this);
+            Debug.LogError("Checkpoint referansları eksik!");
             enabled = false;
             return;
         }
@@ -41,6 +42,16 @@ public class CheckpointManager : MonoBehaviour
 
         Debug.Log("Checkpoint kaydedildi: " +
             currentCheckpoint.name);
+
+        // Otomatik kayıt
+        if (saveController != null)
+        {
+            saveController.SaveProgress(currentCheckpoint);
+        }
+        else
+        {
+            Debug.LogWarning("Save Controller atanmamış!");
+        }
     }
 
     public void RespawnPlayer()
@@ -75,4 +86,25 @@ public class CheckpointManager : MonoBehaviour
         if (Application.isPlaying)
             RespawnPlayer();
     }
+    public bool LoadCheckpoint(string checkpointName)
+{
+    CheckpointTrigger[] checkpoints =
+        FindObjectsByType<CheckpointTrigger>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
+
+    foreach (CheckpointTrigger checkpoint in checkpoints)
+    {
+        if (checkpoint.gameObject.name == checkpointName)
+        {
+            currentCheckpoint = checkpoint.transform;
+            RespawnPlayer();
+            return true;
+        }
+    }
+
+    Debug.LogWarning("Checkpoint bulunamadı: " + checkpointName);
+    return false;
+}
 }

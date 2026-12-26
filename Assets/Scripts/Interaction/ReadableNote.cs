@@ -208,4 +208,8 @@ public class ReadableNote : MonoBehaviour, IInteractable
 
         GUI.color = previousColor;
     }
+    public void LoadNote(bool read)
+{
+    hasBeenRead = read;
+}
 }

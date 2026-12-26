@@ -154,4 +154,24 @@ public class SwitchInteraction : MonoBehaviour, IInteractable
 
         switchPivot.localRotation = targetRotation;
     }
+    public void LoadSwitch(bool completed)
+{
+    StopAllCoroutines();
+
+    isAnimating = false;
+
+    isActivated = completed &&
+        (switchType == SwitchPuzzleManager.SwitchType.Sun ||
+         switchType == SwitchPuzzleManager.SwitchType.Moon ||
+         switchType == SwitchPuzzleManager.SwitchType.Star);
+
+    if (switchPivot != null)
+    {
+        switchPivot.localRotation = Quaternion.Euler(
+            isActivated ? downAngle : upAngle,
+            0f,
+            0f
+        );
+    }
+}
 }

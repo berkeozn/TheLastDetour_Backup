@@ -8,46 +8,73 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] private float interactionDistance = 2f;
     [SerializeField] private LayerMask interactionMask = ~0;
 
+    [Header("HUD Settings")]
+    [SerializeField] private float crosshairSize = 4f;
+    [SerializeField] private int textSize = 22;
+
+    private readonly RaycastHit[] hitBuffer = new RaycastHit[16];
+
+    private string interactionText = "";
+    private GUIStyle textStyle;
+
     private void Update()
     {
-        if (Keyboard.current == null)
+        interactionText = "";
+
+        if (cameraTransform == null)
             return;
 
-        if (Keyboard.current.fKey.wasPressedThisFrame)
-        {
-            Debug.Log("F tuşuna basıldı!");
+        IInteractable target = GetTarget();
 
-            CheckInteraction();
+        if (target == null)
+            return;
+
+        interactionText = target.GetInteractionText();
+
+        if (Keyboard.current != null &&
+            Keyboard.current.fKey.wasPressedThisFrame)
+        {
+            target.Interact();
+            interactionText = "";
         }
     }
 
-    private void CheckInteraction()
+    private IInteractable GetTarget()
     {
-        if (cameraTransform == null)
-        {
-            Debug.LogError("Kamera atanmamış!");
-            return;
-        }
-
-        RaycastHit[] hits = Physics.RaycastAll(
+        int count = Physics.RaycastNonAlloc(
             cameraTransform.position,
             cameraTransform.forward,
+            hitBuffer,
             interactionDistance,
             interactionMask,
             QueryTriggerInteraction.Ignore
         );
 
+        RaycastHit[] hits = hitBuffer;
+
+        if (count == hitBuffer.Length)
+        {
+            hits = Physics.RaycastAll(
+                cameraTransform.position,
+                cameraTransform.forward,
+                interactionDistance,
+                interactionMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            count = hits.Length;
+        }
+
         Collider closestCollider = null;
         float closestDistance = Mathf.Infinity;
 
-        foreach (RaycastHit hit in hits)
+        for (int i = 0; i < count; i++)
         {
-            // Oyuncunun kendisini ve alt objelerini atla.
-            if (hit.collider.transform == transform ||
-                hit.collider.transform.IsChildOf(transform))
-            {
+            RaycastHit hit = hits[i];
+
+            // Oyuncunun kendi colliderlarını görmezden gel.
+            if (hit.collider.transform.IsChildOf(transform))
                 continue;
-            }
 
             if (hit.distance < closestDistance)
             {
@@ -57,24 +84,62 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         if (closestCollider == null)
+            return null;
+
+        return closestCollider.GetComponentInParent<IInteractable>();
+    }
+
+    private void OnGUI()
+    {
+        Color oldColor = GUI.color;
+
+        // Ekranın ortasındaki nokta.
+        GUI.color = Color.white;
+
+        GUI.DrawTexture(
+            new Rect(
+                (Screen.width - crosshairSize) / 2f,
+                (Screen.height - crosshairSize) / 2f,
+                crosshairSize,
+                crosshairSize
+            ),
+            Texture2D.whiteTexture
+        );
+
+        if (!string.IsNullOrEmpty(interactionText))
         {
-            Debug.Log("Hiçbir nesne algılanmadı!");
-            return;
+            if (textStyle == null)
+            {
+                textStyle = new GUIStyle(GUI.skin.label);
+                textStyle.alignment = TextAnchor.MiddleCenter;
+                textStyle.normal.textColor = Color.white;
+            }
+
+            textStyle.fontSize = textSize;
+
+            float width = textStyle.CalcSize(
+                new GUIContent(interactionText)
+            ).x + 40f;
+
+            Rect box = new Rect(
+                (Screen.width - width) / 2f,
+                Screen.height * 0.72f,
+                width,
+                45f
+            );
+
+            GUI.color = new Color(0f, 0f, 0f, 0.65f);
+            GUI.DrawTexture(box, Texture2D.whiteTexture);
+
+            GUI.color = Color.white;
+            GUI.Label(box, interactionText, textStyle);
         }
 
-        Debug.Log("Algılanan nesne: " + closestCollider.name);
+        GUI.color = oldColor;
+    }
 
-        IInteractable interactable =
-            closestCollider.GetComponentInParent<IInteractable>();
-
-        if (interactable != null)
-        {
-            Debug.Log("Etkileşim başlatıldı!");
-            interactable.Interact();
-        }
-        else
-        {
-            Debug.Log("Nesne etkileşime uygun değil!");
-        }
+    private void OnDisable()
+    {
+        interactionText = "";
     }
 }

@@ -21,6 +21,7 @@ public class ChildRoomDoor : MonoBehaviour
     [Header("Current State")]
     [SerializeField] private bool isOpen;
     [SerializeField] private bool isOpening;
+    public bool IsOpen => isOpen || isOpening;
 
     private Vector3 closedPosition;
     private Vector3 openPosition;
@@ -127,5 +128,18 @@ public class ChildRoomDoor : MonoBehaviour
 
         Debug.Log("Çocuk odasının kapısı açıldı!");
     }
+    public void LoadDoor(bool open)
+{
+    StopAllCoroutines();
+
+    isOpen = open;
+    isOpening = false;
+
+    doorPanel.localPosition =
+        open ? openPosition : closedPosition;
+
+    lockIndicator.sharedMaterial =
+        open ? unlockedMaterial : lockedMaterial;
+}
     
 }

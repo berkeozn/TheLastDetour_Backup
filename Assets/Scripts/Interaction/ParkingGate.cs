@@ -17,6 +17,7 @@ public class ParkingGate : MonoBehaviour, IInteractable
     [Header("Current State")]
     [SerializeField] private bool isOpen;
     [SerializeField] private bool isOpening;
+    public bool IsOpen => isOpen || isOpening;
 
     private Vector3 closedPosition;
     private Vector3 openPosition;
@@ -133,4 +134,16 @@ public class ParkingGate : MonoBehaviour, IInteractable
 
         Debug.Log("Otopark kapısı tamamen açıldı!");
     }
+    public void LoadGate(bool open)
+{
+    StopAllCoroutines();
+
+    isOpen = open;
+    isOpening = false;
+
+    gatePanel.localPosition =
+        open ? openPosition : closedPosition;
+
+    obstacle.enabled = !open;
+}
 }

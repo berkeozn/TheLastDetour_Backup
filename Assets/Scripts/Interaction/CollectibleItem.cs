@@ -42,4 +42,17 @@ public class CollectibleItem : MonoBehaviour, IInteractable
     isCollected = false;
     gameObject.SetActive(true);
 }
+public void LoadItem(PlayerInventory savedInventory)
+{
+    isCollected = savedInventory.HasItem(itemType);
+
+    if (isCollected)
+    {
+        gameObject.SetActive(false);
+    }
+    else if (itemType != PlayerInventory.ItemType.WeddingRing)
+    {
+        gameObject.SetActive(true);
+    }
+}
 }

@@ -64,4 +64,16 @@ public class NPCVision : MonoBehaviour
 
         return true;
     }
+    public bool HasClearLineToPlayer()
+{
+    if (player == null || eyePoint == null)
+        return false;
+
+    return !Physics.Linecast(
+        eyePoint.position,
+        player.position,
+        obstacleMask,
+        QueryTriggerInteraction.Ignore
+    );
+}
 }

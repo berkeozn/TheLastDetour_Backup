@@ -21,6 +21,7 @@ public class ParkingEscapeController : MonoBehaviour, IInteractable
     private Light[] alarmLights;
 
     public bool EscapeCompleted => escapeCompleted;
+    public bool EscapeStarted => escapeStarted;
 
     public event Action OnEscapeCompleted;
 
@@ -193,5 +194,15 @@ public class ParkingEscapeController : MonoBehaviour, IInteractable
     }
 
     Debug.Log("Otopark kaçış sekansı sıfırlandı.");
+}
+public void LoadEscape(bool started)
+{
+    escapeStarted = started;
+    escapeCompleted = false;
+
+    SetAlarmLights(started);
+
+    if (hunter != null)
+        hunter.SetDangerMode(started);
 }
 }
