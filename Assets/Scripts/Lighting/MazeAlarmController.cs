@@ -123,4 +123,11 @@ public class MazeAlarmController : MonoBehaviour
         if (Application.isPlaying)
             StartAlarm();
     }
+    public void ResetAlarm()
+{
+    StopAllCoroutines();
+
+    if (isAlarmActive)
+        StopAlarm();
+}
 }

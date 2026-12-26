@@ -37,4 +37,9 @@ public class CollectibleItem : MonoBehaviour, IInteractable
 
         gameObject.SetActive(false);
     }
+    public void ResetCollectible()
+{
+    isCollected = false;
+    gameObject.SetActive(true);
+}
 }

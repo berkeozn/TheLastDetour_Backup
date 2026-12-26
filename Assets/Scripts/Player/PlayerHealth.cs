@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -6,6 +7,10 @@ public class PlayerHealth : MonoBehaviour
 
     public int CurrentHealth { get; private set; }
     public bool IsDead { get; private set; }
+
+    public bool IsFullHealth => CurrentHealth >= maxHealth;
+
+    public event Action OnPlayerDied;
 
     private void Awake()
     {
@@ -24,7 +29,42 @@ public class PlayerHealth : MonoBehaviour
         if (CurrentHealth <= 0)
         {
             IsDead = true;
+
             Debug.Log("Oyuncu öldü!");
+
+            OnPlayerDied?.Invoke();
         }
+    }
+
+    public void HealFull()
+    {
+        if (IsDead || IsFullHealth)
+            return;
+
+        CurrentHealth = maxHealth;
+
+        Debug.Log("Can tamamen yenilendi: " + CurrentHealth);
+    }
+
+    public void Revive()
+    {
+        CurrentHealth = maxHealth;
+        IsDead = false;
+
+        Debug.Log("Oyuncu yeniden doğdu!");
+    }
+
+    [ContextMenu("TEST - 50 Hasar Al")]
+    private void TestDamage()
+    {
+        if (Application.isPlaying)
+            TakeDamage(50);
+    }
+
+    [ContextMenu("TEST - Oyuncuyu Öldür")]
+    private void TestDeath()
+    {
+        if (Application.isPlaying)
+            TakeDamage(maxHealth);
     }
 }

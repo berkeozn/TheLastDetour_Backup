@@ -362,4 +362,40 @@ private void HearNoise(Vector3 position, float radius)
         ? "Hunter tehlike moduna geçti!"
         : "Hunter normal hızına döndü.");
 }
+public void ResetHunter(Vector3 position, Quaternion rotation)
+{
+    if (agent == null || !agent.enabled)
+        return;
+
+    if (!agent.Warp(position))
+    {
+        Debug.LogWarning("Hunter başlangıç noktasına dönemedi!");
+        return;
+    }
+
+    agent.ResetPath();
+    agent.isStopped = false;
+    agent.updateRotation = true;
+    agent.autoBraking = true;
+
+    transform.rotation = rotation;
+
+    chaseMemoryTimer = 0f;
+    searchTimer = 0f;
+    reachedLastPosition = false;
+
+    isAttacking = false;
+    attackTimer = 0f;
+    nextAttackTime = 0f;
+
+    lastKnownPosition = Vector3.zero;
+
+    currentState = HunterState.Patrol;
+
+    SetDangerMode(false);
+
+    patrol.StartPatrol();
+
+    Debug.Log("Hunter başlangıç konumuna döndü.");
+}
 }

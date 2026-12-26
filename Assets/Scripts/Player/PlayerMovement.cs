@@ -96,4 +96,9 @@ public class PlayerMovement : MonoBehaviour
 
         controller.Move(finalMovement * Time.deltaTime);
     }
+    public void ResetMovement()
+{
+    moveVelocity = Vector3.zero;
+    verticalVelocity = -2f;
+}
 }

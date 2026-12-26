@@ -73,4 +73,10 @@ public class PlayerInventory : MonoBehaviour
                 return false;
         }
     }
+    public void RemoveCarKey()
+{
+    hasCarKey = false;
+
+    Debug.Log("Araba anahtarı envanterden çıkarıldı.");
+}
 }
