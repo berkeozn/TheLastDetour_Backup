@@ -101,7 +101,7 @@ private void HearNoise(Vector3 position, float radius)
         return;
 
     currentState = HunterState.Investigate;
-    agent.speed = investigateSpeed;
+    agent.speed = investigateSpeed * dangerMultiplier;
 
     searchTimer = 0f;
     reachedLastPosition = false;
@@ -206,7 +206,7 @@ private void HearNoise(Vector3 position, float radius)
         agent.isStopped = false;
         agent.updateRotation = true;
         agent.autoBraking = false;
-        agent.speed = chaseSpeed;
+        agent.speed = chaseSpeed * dangerMultiplier;
 
         agent.SetDestination(lastKnownPosition);
     }
@@ -340,4 +340,26 @@ private void HearNoise(Vector3 position, float radius)
             patrol.StartPatrol();
         }
     }
+    private float dangerMultiplier = 1f;
+
+    public void SetDangerMode(bool active)
+{
+    dangerMultiplier = active ? 1.2f : 1f;
+
+    if (agent == null || !agent.isOnNavMesh)
+        return;
+
+    if (currentState == HunterState.Chase)
+    {
+        agent.speed = chaseSpeed * dangerMultiplier;
+    }
+    else if (currentState == HunterState.Investigate)
+    {
+        agent.speed = investigateSpeed * dangerMultiplier;
+    }
+
+    Debug.Log(active
+        ? "Hunter tehlike moduna geçti!"
+        : "Hunter normal hızına döndü.");
+}
 }
