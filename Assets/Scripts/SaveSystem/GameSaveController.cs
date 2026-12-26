@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public class GameSaveController : MonoBehaviour
 {
+    public static event System.Action OnGameSaved;
     [Header("Player References")]
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private PlayerInventory inventory;
@@ -84,6 +85,7 @@ public class GameSaveController : MonoBehaviour
         // Dosyaya kaydet
         if (SaveManager.SaveGame(data))
         {
+            OnGameSaved?.Invoke();
             Debug.Log(
                 "Otomatik kayıt tamamlandı: " +
                 checkpoint.name

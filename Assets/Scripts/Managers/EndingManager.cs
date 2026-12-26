@@ -105,12 +105,27 @@ public class EndingManager : MonoBehaviour
         if (witnessRestaurant != null)
             witnessRestaurant.SetActive(false);
 
-        if (witnessParking != null)
+                if (witnessParking != null)
             witnessParking.SetActive(false);
+
+        InnerVoiceUI innerVoice =
+            FindFirstObjectByType<InnerVoiceUI>();
+
+        if (innerVoice != null)
+        {
+            innerVoice.ClearSubtitle();
+        }
 
         yield return FadeScreen(0f, 0.9f);
 
         yield return new WaitForSecondsRealtime(1.5f);
+        displayText = "O gece direksiyonda bendim...";
+
+        yield return new WaitForSecondsRealtime(3f);
+
+        displayText = "";
+
+        yield return new WaitForSecondsRealtime(1f);
 
         displayText = "Baba...";
 
