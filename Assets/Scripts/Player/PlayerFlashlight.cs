@@ -35,6 +35,7 @@ public class PlayerFlashlight : MonoBehaviour
     private void ToggleFlashlight()
     {
         flashlight.enabled = !flashlight.enabled;
+        DetourSoundBus.Play("flash",.32f,flashlight.enabled?1f:.83f);
 
         Debug.Log(  
             flashlight.enabled

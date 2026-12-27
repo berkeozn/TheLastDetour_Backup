@@ -92,6 +92,7 @@ public class ChildRoomDoor : MonoBehaviour
         Debug.Log("Çocuk odasının kilidi açıldı!");
 
         yield return new WaitForSeconds(openDelay);
+        DetourSoundBus.Play("door",.51f);
 
         NoiseSystem.MakeNoise(
             transform.position,

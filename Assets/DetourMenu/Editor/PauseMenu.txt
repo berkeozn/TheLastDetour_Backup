@@ -1,0 +1,11 @@
+private void OnGUI()
+    {
+        if(!isPaused)return;
+        DetourMenuView.Begin(true,"OYUN DURAKLATILDI");
+        try{
+            if(DetourMenuView.Button("Devam Et",0))ResumeGame();
+            if(DetourMenuView.Button("Son Checkpoint'e Dön",1))RestartCheckpoint();
+            if(DetourMenuView.Button("Ana Menüye Dön",2,Application.CanStreamedLevelBeLoaded(mainMenuScene)))ReturnToMainMenu();
+        }finally{DetourMenuView.End();}
+    }
+}

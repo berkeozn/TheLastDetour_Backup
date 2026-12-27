@@ -247,6 +247,7 @@ private void HearNoise(Vector3 position, float radius)
         {
             isAttacking = true;
             attackTimer = attackDelay;
+            DetourSoundBus.Play("swing",.38f);
             nextAttackTime = Time.time + attackCooldown;
 
             Debug.Log("Hunter saldırıya hazırlanıyor!");

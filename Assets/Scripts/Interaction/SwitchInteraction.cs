@@ -83,6 +83,7 @@ public class SwitchInteraction : MonoBehaviour, IInteractable
     {
         isAnimating = true;
 
+        DetourSoundBus.Play("switch",.44f);
         yield return RotateSwitch(downAngle);
 
         isActivated = true;

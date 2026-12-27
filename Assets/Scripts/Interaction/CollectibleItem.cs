@@ -34,6 +34,7 @@ public class CollectibleItem : MonoBehaviour, IInteractable
         isCollected = true;
 
         inventory.AddItem(itemType);
+        DetourSoundBus.Play("memory",.32f);
 
         gameObject.SetActive(false);
     }

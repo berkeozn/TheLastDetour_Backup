@@ -240,6 +240,7 @@ public class WitnessAI : MonoBehaviour
         Debug.Log("Witness Hunter'ı uyardı!");
 
         nextAlertTime = Time.time + alertCooldown;
+        DetourSoundBus.Play("alert",.23f);
 
         EnterIdle();
     }

@@ -37,146 +37,82 @@ public class InventoryUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showInventory)
-            return;
-
-        Color oldColor = GUI.color;
-
-        float width = Screen.width;
-        float height = Screen.height;
-
-        float panelWidth = width * 0.55f;
-        float panelHeight = height * 0.35f;
-
-        float panelX = (width - panelWidth) / 2f;
-        float panelY = (height - panelHeight) / 2f;
-
-        // Arka plan
-        GUI.color = new Color(0f, 0f, 0f, 0.9f);
-
-        GUI.DrawTexture(
-            new Rect(panelX, panelY, panelWidth, panelHeight),
-            Texture2D.whiteTexture
-        );
-
-        GUI.color = Color.white;
-
-        GUIStyle titleStyle = new GUIStyle(GUI.skin.label);
-
-        titleStyle.fontSize =
-            Mathf.RoundToInt(height * 0.035f);
-
-        titleStyle.fontStyle = FontStyle.Bold;
-        titleStyle.alignment = TextAnchor.MiddleCenter;
-        titleStyle.normal.textColor = Color.white;
-
-        GUI.Label(
-            new Rect(
-                panelX,
-                panelY + height * 0.02f,
-                panelWidth,
-                height * 0.06f
-            ),
-            "HATIRALAR",
-            titleStyle
-        );
-
-        float slotWidth = panelWidth * 0.27f;
-        float slotHeight = panelHeight * 0.50f;
-        float spacing = (panelWidth - slotWidth * 3f) / 4f;
-
-        float slotY = panelY + panelHeight * 0.30f;
-
-        DrawItem(
-            panelX + spacing,
-            slotY,
-            slotWidth,
-            slotHeight,
-            "Oyuncak Ayı",
-            inventory.HasTeddyBear
-        );
-
-        DrawItem(
-            panelX + spacing * 2f + slotWidth,
-            slotY,
-            slotWidth,
-            slotHeight,
-            "Alyans",
-            inventory.HasWeddingRing
-        );
-
-        DrawItem(
-            panelX + spacing * 3f + slotWidth * 2f,
-            slotY,
-            slotWidth,
-            slotHeight,
-            "Araba Anahtarı",
-            inventory.HasCarKey
-        );
-
-        int collected = 0;
-
-        if (inventory.HasTeddyBear) collected++;
-        if (inventory.HasWeddingRing) collected++;
-        if (inventory.HasCarKey) collected++;
-
-        GUIStyle countStyle = new GUIStyle(GUI.skin.label);
-
-        countStyle.fontSize =
-            Mathf.RoundToInt(height * 0.02f);
-
-        countStyle.alignment = TextAnchor.MiddleCenter;
-        countStyle.normal.textColor = Color.gray;
-
-        GUI.Label(
-            new Rect(
-                panelX,
-                panelY + panelHeight * 0.83f,
-                panelWidth,
-                height * 0.05f
-            ),
-            collected + " / 3",
-            countStyle
-        );
-
-        GUI.color = oldColor;
+        if (!showInventory || Event.current.type != EventType.Repaint) return;
+        if (memoryArt == null)
+        {
+            memoryArt = new Texture2D[] {
+                Resources.Load<Texture2D>("DTMemoryBear"),
+                Resources.Load<Texture2D>("DTMemoryRing"),
+                Resources.Load<Texture2D>("DTMemoryKey")
+            };
+            memoryLabel = new GUIStyle(GUI.skin.label) {
+                padding = new RectOffset(), wordWrap = false, richText = false
+            };
+        }
+        Color old = GUI.color, content = GUI.contentColor;
+        bool wasEnabled = GUI.enabled;
+        Matrix4x4 prior = GUI.matrix;
+        try
+        {
+            GUI.enabled = true;
+            GUI.contentColor = Color.white;
+            float w = Screen.width, h = Screen.height;
+            float s = Mathf.Min(w / 1360f, h / 940f);
+            GUI.matrix = Matrix4x4.identity;
+            Paint(0,0,w,h,new Color(.012f,.018f,.028f,.43f));
+            GUI.matrix = Matrix4x4.TRS(new Vector3((w-1080*s)/2,(h-530*s)/2,0),
+                Quaternion.identity, new Vector3(s,s,1));
+            Paint(0,0,1080,530,new Color(.035f,.042f,.057f,.965f));
+            Paint(44,45,5,38,accent);
+            Caption("HATIRALAR",65,35,600,56,37,ivory,TextAnchor.MiddleLeft,true);
+            int total = (inventory.HasTeddyBear?1:0)+(inventory.HasWeddingRing?1:0)+(inventory.HasCarKey?1:0);
+            Caption(total+" / 3",830,35,206,56,28,total==3?gold:ivory,TextAnchor.MiddleRight,true);
+            for(int i=0;i<3;i++)
+                Paint(44+334*i,110,324,3,i<total?gold:edge);
+            Card(0,"Oyuncak Ayı",inventory.HasTeddyBear);
+            Card(1,"Alyans",inventory.HasWeddingRing);
+            Card(2,"Araba Anahtarı",inventory.HasCarKey);
+            Caption("THE LAST DETOUR",44,461,500,40,17,muted,TextAnchor.MiddleLeft,true);
+            Caption("Kapatmak için TAB tuşunu bırak",500,461,536,40,18,muted,TextAnchor.MiddleRight,false);
+        }
+        finally
+        {
+            GUI.matrix=prior; GUI.color=old; GUI.contentColor=content; GUI.enabled=wasEnabled;
+        }
     }
 
-    private void DrawItem(
-        float x,
-        float y,
-        float width,
-        float height,
-        string itemName,
-        bool collected)
+    private Texture2D[] memoryArt;
+    private GUIStyle memoryLabel;
+    private static readonly Color gold=new Color32(232,186,109,255),
+        accent=new Color32(246,91,72,255), ivory=new Color32(240,234,219,255),
+        muted=new Color32(176,180,186,255), edge=new Color32(61,64,70,255);
+
+    private static void Paint(float x,float y,float w,float h,Color c)
     {
-        GUI.color = collected
-            ? new Color(0.22f, 0.18f, 0.12f, 1f)
-            : new Color(0.08f, 0.08f, 0.08f, 1f);
-
-        GUI.DrawTexture(
-            new Rect(x, y, width, height),
-            Texture2D.whiteTexture
-        );
-
-        GUI.color = Color.white;
-
-        GUIStyle itemStyle = new GUIStyle(GUI.skin.label);
-
-        itemStyle.fontSize =
-            Mathf.RoundToInt(Screen.height * 0.022f);
-
-        itemStyle.alignment = TextAnchor.MiddleCenter;
-        itemStyle.fontStyle = FontStyle.Bold;
-
-        itemStyle.normal.textColor = collected
-            ? new Color(1f, 0.8f, 0.45f)
-            : Color.gray;
-
-        GUI.Label(
-            new Rect(x, y, width, height),
-            collected ? itemName : "???",
-            itemStyle
-        );
+        GUI.color=c;
+        GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
+    }
+    private void Caption(string text,float x,float y,float w,float h,int size,Color c,TextAnchor align,bool bold)
+    {
+        GUI.color=Color.white;
+        memoryLabel.alignment=align;
+        memoryLabel.fontSize=size;
+        memoryLabel.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
+        memoryLabel.normal.textColor=c;
+        GUI.Label(new Rect(x,y,w,h),text,memoryLabel);
+    }
+    private void Card(int i,string title,bool found)
+    {
+        int x=44+i*338;
+        Paint(x,144,316,299,found?gold:edge);
+        Paint(x+2,146,312,295,found?new Color32(36,31,29,255):new Color32(39,43,51,255));
+        Caption("0"+(i+1),x+16,151,50,36,16,found?gold:muted,TextAnchor.MiddleLeft,false);
+        if(memoryArt[i])
+        {
+            GUI.color=found?Color.white:new Color(0,0,0,.79f);
+            GUI.DrawTexture(new Rect(x+58,167,200,200),memoryArt[i],ScaleMode.ScaleToFit,true);
+        }
+        Paint(x+32,376,252,1,found?new Color32(99,79,54,255):edge);
+        Caption(found?title:"???",x+5,380,306,55,25,found?ivory:muted,TextAnchor.MiddleCenter,true);
     }
 }

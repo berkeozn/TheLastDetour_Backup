@@ -157,93 +157,12 @@ public class PauseMenu : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isPaused)
-            return;
-
-        int oldDepth = GUI.depth;
-        Color oldColor = GUI.color;
-        bool oldEnabled = GUI.enabled;
-
-        GUI.depth = -200;
-
-        // Karanlık arka plan
-        GUI.color = new Color(0f, 0f, 0f, 0.85f);
-
-        GUI.DrawTexture(
-            new Rect(0, 0, Screen.width, Screen.height),
-            Texture2D.whiteTexture
-        );
-
-        GUI.color = Color.white;
-
-        float centerX = Screen.width / 2f;
-        float centerY = Screen.height / 2f;
-
-        float buttonWidth = Screen.width * 0.25f;
-        float buttonHeight = Screen.height * 0.065f;
-        float spacing = Screen.height * 0.02f;
-
-        GUIStyle titleStyle = new GUIStyle(GUI.skin.label);
-        titleStyle.fontSize =
-            Mathf.RoundToInt(Screen.height * 0.055f);
-
-        titleStyle.fontStyle = FontStyle.Bold;
-        titleStyle.alignment = TextAnchor.MiddleCenter;
-        titleStyle.normal.textColor = Color.white;
-
-        GUIStyle buttonStyle = new GUIStyle(GUI.skin.button);
-        buttonStyle.fontSize =
-            Mathf.RoundToInt(Screen.height * 0.024f);
-
-        buttonStyle.alignment = TextAnchor.MiddleCenter;
-
-        GUI.Label(
-            new Rect(
-                0,
-                centerY - Screen.height * 0.24f,
-                Screen.width,
-                Screen.height * 0.12f
-            ),
-            "OYUN DURAKLATILDI",
-            titleStyle
-        );
-
-        float x = centerX - buttonWidth / 2f;
-        float y = centerY - buttonHeight;
-
-        if (GUI.Button(
-            new Rect(x, y, buttonWidth, buttonHeight),
-            "Devam Et",
-            buttonStyle))
-        {
-            ResumeGame();
-        }
-
-        y += buttonHeight + spacing;
-
-        if (GUI.Button(
-            new Rect(x, y, buttonWidth, buttonHeight),
-            "Son Checkpoint'e Dön",
-            buttonStyle))
-        {
-            RestartCheckpoint();
-        }
-
-        y += buttonHeight + spacing;
-
-        GUI.enabled =
-            Application.CanStreamedLevelBeLoaded(mainMenuScene);
-
-        if (GUI.Button(
-            new Rect(x, y, buttonWidth, buttonHeight),
-            "Ana Menüye Dön",
-            buttonStyle))
-        {
-            ReturnToMainMenu();
-        }
-
-        GUI.enabled = oldEnabled;
-        GUI.color = oldColor;
-        GUI.depth = oldDepth;
+        if(!isPaused)return;
+        DetourMenuView.Begin(true,"OYUN DURAKLATILDI");
+        try{
+            if(DetourMenuView.Button("Devam Et",0))ResumeGame();
+            if(DetourMenuView.Button("Son Checkpoint'e Dön",1))RestartCheckpoint();
+            if(DetourMenuView.Button("Ana Menüye Dön",2,Application.CanStreamedLevelBeLoaded(mainMenuScene)))ReturnToMainMenu();
+        }finally{DetourMenuView.End();}
     }
 }

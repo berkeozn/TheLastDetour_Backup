@@ -1,0 +1,22 @@
+private void OnGUI()
+    {
+        DetourMenuView.Begin(false,showConfirmation?"EMİN MİSİN?":showSettings?"AYARLAR":null);
+        try {
+            if(showConfirmation){
+                DetourMenuView.Note("Mevcut oyun kaydın silinecek.");
+                if(DetourMenuView.Button("Evet, Yeni Oyun Başlat",0)) StartNewGame();
+                if(DetourMenuView.Button("Vazgeç",1)) showConfirmation=false;
+            }else if(showSettings){
+                volume=DetourMenuView.Slider(0,"Ses seviyesi   "+Mathf.RoundToInt(volume*100)+"%",volume,0,1);
+                AudioListener.volume=volume;
+                sensitivity=DetourMenuView.Slider(1,"Fare hassasiyeti   "+sensitivity.ToString("F2"),sensitivity,.01f,.5f);
+                if(DetourMenuView.Button("Kaydet ve Geri Dön",3)){SaveSettings();showSettings=false;}
+            }else{
+                if(DetourMenuView.Button("Yeni Oyun",0))RequestNewGame();
+                if(DetourMenuView.Button("Devam Et",1,hasSave))ContinueGame();
+                if(DetourMenuView.Button("Ayarlar",2))showSettings=true;
+                if(DetourMenuView.Button("Çıkış",3))QuitGame();
+            }
+        }finally{DetourMenuView.End();}
+    }
+}

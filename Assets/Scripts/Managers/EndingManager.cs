@@ -94,6 +94,7 @@ public class EndingManager : MonoBehaviour
     private IEnumerator EndingSequence()
     {
         currentState = EndingState.Preparing;
+        DetourSoundBus.Play("end",.41f);
 
         Debug.Log("Final sekansı başladı.");
 
@@ -153,6 +154,7 @@ public class EndingManager : MonoBehaviour
         Debug.Log("Kabulleniş sonu seçildi.");
 
         yield return FadeScreen(fadeAlpha, 1f);
+        yield return DetourFinalMovie.Play(this, true);
 
         yield return new WaitForSecondsRealtime(1f);
 
@@ -200,6 +202,7 @@ public class EndingManager : MonoBehaviour
         Debug.Log("Sonsuz döngü sonu seçildi.");
 
         yield return FadeScreen(fadeAlpha, 1f);
+        yield return DetourFinalMovie.Play(this, false);
 
         yield return new WaitForSecondsRealtime(2f);
 
@@ -280,6 +283,7 @@ public class EndingManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (GetComponent<DetourFinalMovie>() is DetourFinalMovie movie && movie.Visible) return;
         if (currentState == EndingState.Playing)
             return;
 

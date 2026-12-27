@@ -96,6 +96,7 @@ public class ParkingGate : MonoBehaviour, IInteractable
     private IEnumerator OpenGate()
     {
         isOpening = true;
+        DetourSoundBus.Play("door",.53f,.72f);
 
         Debug.Log("Otopark kapısının kilidi açıldı!");
 
