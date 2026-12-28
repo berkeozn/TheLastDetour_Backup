@@ -1,0 +1,69 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>imissu · Beyaz Lilyum</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% 59%,#114748 0,#082530 36%,#030d19 68%,#01050e);overflow:hidden}
+svg{display:block;width:100vw;height:100vh;height:100dvh}
+.sway{transform-origin:400px 983px;animation:wind var(--w) ease-in-out infinite alternate}
+@keyframes wind{from{transform:rotate(-1deg)}to{transform:rotate(1.4deg)}}
+.grow,.open{animation:rise 1.55s cubic-bezier(.22,.75,.3,1) var(--d) backwards;transform-box:fill-box;transform-origin:50% 100%}
+.open{animation-name:unfold;transform-box:view-box;transform-origin:0 0}
+@keyframes rise{from{transform:scaleY(0);opacity:0}}
+@keyframes unfold{from{transform:scale(.12,.48) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.fixed{opacity:.48}.star{animation:blink var(--w) ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.12}to{opacity:.87}}
+.fly{animation:float 6s linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(20px)}25%,60%{opacity:.9}50%{transform:translate(17px,-86px)}100%{transform:translate(-11px,-190px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<svg viewBox="0 0 800 1050" role="img" aria-label="Yıldızlı bir gecede açan üç beyaz lilyum" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="shine"><stop stop-color="#ceffff" stop-opacity=".26"/><stop offset="1" stop-color="#72eaff" stop-opacity="0"/></radialGradient>
+<radialGradient id="light"><stop stop-color="white"/><stop offset=".18" stop-color="#ffefae"/><stop offset="1" stop-color="#ffdd78" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#010710" stop-opacity="0"/><stop offset="1" stop-color="#010710"/></linearGradient>
+</defs><g id="garden"></g></svg>
+<script>
+const scene=document.querySelector('#garden'),defs=document.querySelector('defs');
+let seed=48;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function gradient(id,colors,x=.3,y=1){defs.insertAdjacentHTML('beforeend','<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+colors.split(' ').map((c,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>')}
+gradient('silk','ffffff ffffff fffef8 fff9e3 e8e78d 94ad45',0,1)
+gradient('shade','9cbad4 ffffff f2f5fe c5cfda e5e8a2',.3,.9)
+gradient('gold','ffc55c c3651b 853409',.3,.95)
+gradient('stem','68cfaa 389985 145356 051c2a',.12,1)
+gradient('leaf','8be6c2 279c86 075258 032032')
+gradient('blade','54cdb0 126862 032532 010915')
+let html='';
+for(let i=0;i<620;i++)html+='<circle class="'+(i%5?'fixed':'star')+'" style="--w:'+(1+rand()*4)+'s" cx="'+(rand()*3200-1200)+'" cy="'+(rand()*1800-500)+'" r="'+(.25+rand()**4*1.7)+'" fill="#b0ebed"/>';
+function lily(d){
+let bloom='';
+for(let [i,[a,w,h]] of [[-6,.92,1.08],[118,.94,1.06],[-120,.96,1.05],[-63,1.12,1.07],[60,1.18,1],[178,1.12,.89]].entries()){
+bloom+=`<g transform="rotate(${a}) scale(${w} ${h})"><g class="open" style="--d:${d+.95+i*.12}s">
+<path fill="url(#silk)" stroke="#fff" stroke-width="1.2" d="M0 5 C-18 -6 -48 -54 -40 -83 C-33 -112 -6 -114 9 -143 C10 -119 44 -106 42 -77 C40 -46 19 -18 0 5Z"/>
+<path fill="url(#shade)" opacity=".72" d="M0 4 C9 -47 -10 -91 9 -143 C10 -119 44 -106 42 -77 C40 -46 19 -18 0 4"/>
+<path fill="#fff" d="M-40 -85 Q-35 -111 9 -143 Q3 -126 -17 -111 Q-33 -102 -40 -85"/>
+<path fill="none" stroke="#aeae77" opacity=".4" d="M0 0 C4 -42 -10 -84 6 -128 M-3 -17 Q-27 -72 -14 -96 M6 -17 Q25 -65 19 -92"/>
+<path fill="#fff" opacity=".85" d="M-1 0 Q-8 -84 4 -118 Q-3 -80 -1 0"/>`;
+for(let j=0;j<14;j++)bloom+=`<ellipse cx="${(j%2?-1:1)*(5+rand()*14)}" cy="${-27-rand()*42}" rx=".95" ry="1.7" fill="#c48946" opacity=".55"/>`;
+bloom+='</g></g>'}
+bloom+=`<g class="open" style="--d:${d+1.65}s">`;
+for(let [x,y,r] of [[-49,-19,-46],[-29,-49,-23],[-8,-60,14],[22,-52,28],[46,-25,56],[33,4,72],[7,-36,0]]){
+bloom+=`<path d="M0 2 Q${x*.25} ${y*.82-6} ${x} ${y}" fill="none" stroke="${x==7?'#94ac46':'#d2ac46'}" stroke-width="3.4"/><ellipse transform="translate(${x} ${y}) rotate(${r})" rx="${x==7?5:4}" ry="${x==7?4:11}" fill="${x==7?'#90a134':'url(#gold)'}"/>`}
+return bloom+'</g>'}
+function leaf(x,y,s,a){return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s} ${Math.abs(s)})"><path fill="url(#leaf)" d="M0 0 C36 -27 61 -127 156 -125 C85 -110 95 -13 0 0"/><path fill="#002839" opacity=".42" d="M0 0 C68 -31 68 -110 156 -125 C85 -110 95 -13 0 0"/><path fill="none" stroke="#87ecc3" opacity=".54" d="M0 0 C68 -31 68 -110 156 -125"/></g>`}
+function grass(n,front){
+for(let i=0;i<n;i++){
+let x=396+(rand()-.5)*445,y=1010+rand()*54,dx=(x<400?-1:1)*(30+rand()*173),h=(front?75:160)+rand()*(front?210:390);
+html+='<g class="grow" style="--d:'+rand()+'s" opacity="'+(.22+rand()*.65)+'"><path fill="url(#blade)" d="M'+x+' '+y+' q'+dx*.28+' '+(-h*.95)+' '+dx+' '+(-h)+' q'+(-dx*.75)+' '+h*.2+' '+(-dx+25)+' '+h+'Z"/></g>'
+}}
+grass(40,false);
+function flower(x,y,a,s,d){
+let h=1000-y,dx=400-x;
+html+='<g class="sway" style="--w:'+(3+rand()*2)+'s"><g transform="translate('+x+' '+y+')"><g class="grow" style="--d:'+d+'s"><path stroke="url(#stem)" stroke-width="13" fill="none" d="M0 0 Q'+dx*.17+' '+h*.5+' '+dx+' '+h+'"/>';
+for(let i=0;i<6;i++){
+let t=.22+i*.12,k=(i%2?1:-1)*(dx>0?1:-1);
+html+=leaf(dx*(.34*t+.66*t*t),h*t,k*(.58+t*.55),k*(-12+rand()*28))}
+html+='</g><g transform="rotate('+a+') scale('+s+' '+s*.88+')"><circle r="208" fill="url(#shine)"/>'+lily(d);
+html+='</g></g></g>'}
+flower(179,409,-21,.94,.38);flower(610,369,19,.98,.63);flower(385,189,-5,1.12,0);
+grass(48,true);
+for(let i=0;i<65;i++)html+='<circle class="fly" style="animation-delay:'+(-rand()*6)+'s" cx="'+(60+rand()*680)+'" cy="'+(200+rand()*770)+'" r="'+(2+rand()*5)+'" fill="url(#light)"/>';
+scene.innerHTML=html+'<rect x="-2000" y="815" width="4800" height="241" fill="url(#fade)"/><rect x="-2000" y="1055" width="4800" height="2000" fill="#010710"/>';
+</script></html>
